@@ -198,12 +198,16 @@ function Frame({
           else onPick(index)
         }}
       >
-        {/* Every picture rises slowly inside its window, all in step: always upward, never back down */}
+        {/* Every picture rises slowly inside its window, all in step: always upward, never back down.
+         *  A very slow zoom keeps breathing after the rise ends, so a picture never stands still. */}
         <motion.div
           className="v2-window-pan"
-          initial={{ y: '4%' }}
-          animate={{ y: '-4%' }}
-          transition={{ duration: DRIFT * 2.2, ease: [0.25, 0.1, 0.25, 1] }}
+          initial={{ y: '4%', scale: 1 }}
+          animate={{ y: '-4%', scale: 1.08 }}
+          transition={{
+            y: { duration: DRIFT * 2.2, ease: [0.25, 0.1, 0.25, 1] },
+            scale: { duration: 24, ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' },
+          }}
         >
           <motion.img src={project.cover.src} alt={project.cover.alt} style={{ y: imgY, filter, objectPosition: coverPos(project), top: project.frame.fit?.top, height: project.frame.fit?.h, ...(project.frame.fit?.whole ? { objectFit: 'contain', background: project.frame.fit.whole } : {}) }} draggable={false} />
         </motion.div>
