@@ -1,7 +1,7 @@
 /* Visitor counting with GoatCounter (free, no cookies, no personal data, so no cookie banner is needed).
  * It stays off until CODE holds the site code chosen when the GoatCounter account was opened
  * (the part before .goatcounter.com). Every page counts, because the site moves between pages by hash. */
-export const CODE = ''
+export const CODE = 'shirlyherscovici'
 
 type GC = { count: (o: { path: string; title?: string }) => void }
 

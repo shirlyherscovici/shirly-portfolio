@@ -52,6 +52,11 @@
 .cs .cs-gap-l {
   height: clamp(110px, 20vh, 220px);
 }
+@media (max-width: 760px) {
+  /* on a phone the long breaks read as empty screens */
+  .cs .cs-gap-m { height: 64px; }
+  .cs .cs-gap-l { height: 88px; }
+}
 
 .cs .cs-label {
   margin: 0;
@@ -1260,8 +1265,8 @@
   .cs .cs-reel-card { width: 84vw; }
   .cs .cs-reel-track { padding: 0 8vw; }
   /* on a phone the wide 2.39 frame is a thin strip: give it more height */
-  .cs .cs-reel-media { aspect-ratio: 4 / 3; }
-  .cs .cs-reel-card figcaption strong { font-size: 26px; }
+  .cs .cs-reel-media { aspect-ratio: 1 / 1; }
+  .cs .cs-reel-card figcaption strong { font-size: 30px; }
 }
 
 /* ======================================================================

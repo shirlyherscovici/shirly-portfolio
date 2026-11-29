@@ -69,7 +69,6 @@ const amyBody = (
           { label: 'Client', value: 'N12 · Culture Gaps series' },
           { label: 'Role', value: 'Concept, design language, banners' },
           { label: 'Built in', value: 'Storycard' },
-          { label: 'Impact', value: 'Views 24,500 → 67,418' },
         ]}
         link={{ label: 'View live project', href: 'https://special.n12.co.il/AmyWinehouse' }}
         linkStyle={{ background: AMY.red, color: AMY.paper }}
