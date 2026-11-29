@@ -36,7 +36,8 @@ function ReelCard({ s, i, n, p }: { s: Scene; i: number; n: number; p: MotionVal
   const scale = useTransform(near, [0, 1], [0.84, 1])
   // dim the cards off-centre with an overlay (opacity is cheap; a filter on video is not)
   const shade = useTransform(near, [0, 1], [0.55, 0])
-  const cap = useTransform(near, [0.4, 1], [0, 1])
+  // names stay readable on every card; the centred one is fully lit
+  const cap = useTransform(near, [0, 1], [0.6, 1])
   return (
     <motion.figure className="cs-reel-card" style={reduce ? undefined : { scale }}>
       <div className="cs-reel-media">

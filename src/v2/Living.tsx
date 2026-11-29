@@ -28,6 +28,11 @@ export function Header({ route }: { route: Route }) {
             </a>
           </h1>
           <p className="v2-brand-role">{PERSON.role}</p>
+          {/* the showreel, right by the name (desktop; phones keep the button on the strip) */}
+          <button type="button" className="v2-label v2-reelbtn v2-reelbtn-head" onClick={() => window.dispatchEvent(new Event('v2:reel'))} data-cursor="Play">
+            <span className="v2-reelbtn-icon" aria-hidden="true" />
+            Play showreel
+          </button>
         </div>
       ) : (
         <a href={href.home} className="v2-label v2-link" data-cursor="Home">

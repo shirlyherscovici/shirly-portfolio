@@ -79,7 +79,7 @@ function useViewport() {
 const ease = [0.76, 0, 0.24, 1] as const
 const soft = [0.22, 1, 0.36, 1] as const
 /** Length of the opening roll, in seconds */
-const BOOT = 2.4
+const BOOT = 0.8
 /** One shared period for the idle drift, so the strip moves as one */
 const DRIFT = 7
 let booted = false
@@ -394,6 +394,11 @@ export function Home() {
   const [held, setHeld] = useState(false)
   /* The showreel plays full screen over the page */
   const [reel, setReel] = useState(false)
+  useEffect(() => {
+    const on = () => setReel(true)
+    window.addEventListener('v2:reel', on)
+    return () => window.removeEventListener('v2:reel', on)
+  }, [])
   const list = (hoverList || held) && !mobile
   useEffect(() => {
     if (!held) return
@@ -572,7 +577,7 @@ export function Home() {
                 className="v2-boot"
                 initial={{ clipPath: 'inset(0% 0% 0% 0%)' }}
                 exit={{ clipPath: 'inset(0% 0% 0% 100%)' }}
-                transition={{ duration: 0.9, ease }}
+                transition={{ duration: 0.5, ease }}
                 aria-hidden="true"
               >
                 <div className="v2-boot-name">
@@ -587,18 +592,10 @@ export function Home() {
                       </span>
                     ))}
                   </p>
-                  <motion.p className="v2-label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 0.6 }}>
+                  <motion.p className="v2-label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15, duration: 0.4 }}>
                     {PERSON.role}
                   </motion.p>
                 </div>
-                <motion.p
-                  className="v2-boot-toast"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6, duration: 0.6, ease: soft }}
-                >
-                  Loading selected work…
-                </motion.p>
               </motion.div>
             )}
           </AnimatePresence>

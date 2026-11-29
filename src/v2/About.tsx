@@ -55,7 +55,6 @@ const NUMBERS = [
   { n: 8, suffix: '+', label: 'years of design and motion' },
   { n: 4, suffix: ' h', label: 'from the brief to prime time, USA Pilot Rescue' },
   { n: 67418, suffix: '', label: 'views on the Amy Winehouse episode, up from 24,500' },
-  { n: PROJECTS.length, suffix: '', label: 'selected projects on this site' },
 ]
 
 const PINK = '#ff8fb8'

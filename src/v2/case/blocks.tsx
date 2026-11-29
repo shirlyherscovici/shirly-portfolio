@@ -382,7 +382,7 @@ export function Steps({ items }: { items: { k: string; v: string }[] }) {
 /** Steps joined by a line that fills as you scroll past */
 export function Pipeline({ items }: { items: { k: string; v: string }[] }) {
   const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 40%'] })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 75%'] })
   const fill = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
   return (
     <div ref={ref} className="cs-wrap cs-pipeline" style={{ ['--cols' as string]: items.length }}>
@@ -397,7 +397,7 @@ export function Pipeline({ items }: { items: { k: string; v: string }[] }) {
 }
 function PipelineStep({ i, n, s, p }: { i: number; n: number; s: { k: string; v: string }; p: ReturnType<typeof useScroll>['scrollYProgress'] }) {
   const at = i / Math.max(1, n - 1)
-  const opacity = useTransform(p, [at - 0.25, at], [0.3, 1])
+  const opacity = useTransform(p, [at - 0.25, at], [0.6, 1])
   return (
     <motion.div className="cs-pipeline-step" style={{ opacity }}>
       <span className="cs-pipeline-dot" aria-hidden="true" />
