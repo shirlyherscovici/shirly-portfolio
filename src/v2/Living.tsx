@@ -13,11 +13,13 @@ export function Header({ route }: { route: Route }) {
       setSolid(false)
       return
     }
-    const on = () => setSolid(window.scrollY > window.innerHeight * 0.9)
+    // About has no full-screen hero, so its bar comes in as soon as the page moves
+    const at = route.page === 'about' ? 30 : window.innerHeight * 0.9
+    const on = () => setSolid(window.scrollY > at)
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
-  }, [home])
+  }, [home, route.page])
   return (
     <header className={solid ? 'v2-header is-solid' : 'v2-header'} style={{ color: fg, ['--hbg' as string]: bg }}>
       {route.page === 'home' ? (

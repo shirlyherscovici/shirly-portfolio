@@ -1259,6 +1259,9 @@
 @media (max-width: 760px) {
   .cs .cs-reel-card { width: 84vw; }
   .cs .cs-reel-track { padding: 0 8vw; }
+  /* on a phone the wide 2.39 frame is a thin strip: give it more height */
+  .cs .cs-reel-media { aspect-ratio: 4 / 3; }
+  .cs .cs-reel-card figcaption strong { font-size: 26px; }
 }
 
 /* ======================================================================

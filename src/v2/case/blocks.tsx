@@ -4,6 +4,7 @@ import {
   AnimatePresence,
   animate,
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -409,16 +410,18 @@ function PipelineStep({ i, n, s, p }: { i: number; n: number; s: { k: string; v:
 }
 
 export function Palette({ colors }: { colors: string[] }) {
+  // the row (which has a height) is watched, not the swatches: at scaleY 0 they have none and would never count as seen
+  const row = useRef<HTMLDivElement>(null)
+  const seen = useInView(row, { once: true, margin: '0px 0px -10% 0px' })
   return (
-    <div className="cs-palette">
+    <div ref={row} className="cs-palette">
       {colors.map((c, i) => (
         <motion.div
           key={c}
           className="cs-swatch"
           style={{ background: c }}
           initial={{ scaleY: 0 }}
-          whileInView={{ scaleY: 1 }}
-          viewport={{ once: true }}
+          animate={seen ? { scaleY: 1 } : undefined}
           transition={{ ...elastic, delay: i * 0.06 }}
           whileHover={{ flexGrow: 2.2 }}
         >
