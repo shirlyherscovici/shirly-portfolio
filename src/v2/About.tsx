@@ -48,7 +48,6 @@ const LINES: Record<string, string> = {
 }
 
 const SKILLS = ['Motion graphics', 'Realistic AI visuals', 'AI film', '2D animation', 'Graphic and banner design', 'UI and web design', 'Video editing']
-const TOOLS = ['After Effects', 'Premiere Pro', 'Photoshop', 'Illustrator', 'Figma', 'ChatGPT', 'Flow', 'Claude', 'Magnific', 'HTML and CSS']
 
 /** Numbers taken from the projects themselves */
 const NUMBERS = [
@@ -326,14 +325,6 @@ export function About() {
               <p className="v2-label v2-ab-sub">Skills</p>
               <ul className="v2-tags">
                 {SKILLS.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="v2-ab-tools">
-              <p className="v2-label v2-ab-sub">Tools</p>
-              <ul className="v2-tags">
-                {TOOLS.map((s) => (
                   <li key={s}>{s}</li>
                 ))}
               </ul>

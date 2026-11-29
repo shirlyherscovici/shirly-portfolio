@@ -2,6 +2,7 @@
  * a cinematic clip reel, a phone that tells the story while you scroll, a vault of real
  * objects, real-vs-film scenes, a playable quiz and an 80s grid floor. */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useInView, useScroll, useTransform, useMotionValueEvent, useReducedMotion, type MotionValue } from 'framer-motion'
 import { ease, useLightbox, type Img } from './blocks'
 
@@ -285,31 +286,37 @@ export function Vault({ pieces }: { pieces: Piece[] }) {
           </motion.button>
         ))}
       </div>
-      <AnimatePresence>
-        {cur && (
-          <motion.div className="cs-vault-open" role="dialog" aria-modal="true" aria-label={cur.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}>
-            <motion.figure key={cur.src} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} onClick={(e) => e.stopPropagation()}>
-              <img src={cur.src} alt={cur.name} />
-              <figcaption>
-                <span className="cs-label">
-                  {String((open ?? 0) + 1).padStart(2, '0')} / {String(pieces.length).padStart(2, '0')}
-                </span>
-                <strong>{cur.name}</strong>
-                <span>{cur.detail}</span>
-              </figcaption>
-            </motion.figure>
-            <button type="button" className="cs-vault-nav is-prev" aria-label="Previous piece" onClick={(e) => (e.stopPropagation(), setOpen(((open ?? 0) - 1 + pieces.length) % pieces.length))}>
-              ←
-            </button>
-            <button type="button" className="cs-vault-nav is-next" aria-label="Next piece" onClick={(e) => (e.stopPropagation(), setOpen(((open ?? 0) + 1) % pieces.length))}>
-              →
-            </button>
-            <button ref={close} type="button" className="cs-lightbox-close" aria-label="Close">
-              ×
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <div className="cs">
+        <AnimatePresence>
+            {cur && (
+              <motion.div className="cs-vault-open" role="dialog" aria-modal="true" aria-label={cur.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}>
+                <motion.figure key={cur.src} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} onClick={(e) => e.stopPropagation()}>
+                  <img src={cur.src} alt={cur.name} />
+                  <figcaption>
+                    <span className="cs-label">
+                      {String((open ?? 0) + 1).padStart(2, '0')} / {String(pieces.length).padStart(2, '0')}
+                    </span>
+                    <strong>{cur.name}</strong>
+                    <span>{cur.detail}</span>
+                  </figcaption>
+                </motion.figure>
+                <button type="button" className="cs-vault-nav is-prev" aria-label="Previous piece" onClick={(e) => (e.stopPropagation(), setOpen(((open ?? 0) - 1 + pieces.length) % pieces.length))}>
+                  ←
+                </button>
+                <button type="button" className="cs-vault-nav is-next" aria-label="Next piece" onClick={(e) => (e.stopPropagation(), setOpen(((open ?? 0) + 1) % pieces.length))}>
+                  →
+                </button>
+                <button ref={close} type="button" className="cs-vault-close" aria-label="Close" onClick={(e) => (e.stopPropagation(), setOpen(null))}>
+                  <span aria-hidden="true">×</span>
+                  <span className="cs-vault-close-t">Close</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>,
+        document.body,
+      )}
     </div>
   )
 }
@@ -1125,6 +1132,110 @@ export function RadioReplay({ shows }: { shows: Broadcast[] }) {
           </li>
         ))}
       </ol>
+    </div>
+  )
+}
+
+/* ======================================================================
+ * Grow stat: the number counts up from where it started to where it ended,
+ * and a bar fills from the old share to the full width as it counts.
+ * ==================================================================== */
+export function GrowStat({ from, to, label, note }: { from: number; to: number; label: string; note: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const num = useRef<HTMLSpanElement>(null)
+  const seen = useInView(box, { once: true, margin: '-20% 0px' })
+  const fmt = (v: number) => Math.round(v).toLocaleString('en-US')
+  const start = Math.round((from / to) * 100)
+  useEffect(() => {
+    if (!seen) return
+    const t0 = performance.now()
+    const D = 2200
+    let raf = 0
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / D)
+      const e = 1 - Math.pow(1 - k, 4)
+      if (num.current) num.current.textContent = fmt(from + (to - from) * e)
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [seen, from, to])
+  return (
+    <div ref={box} className="cs-wrap cs-grow">
+      <p className="cs-label">{label}</p>
+      <p className="cs-grow-num" aria-label={`${fmt(from)} to ${fmt(to)}`}>
+        <span ref={num} aria-hidden="true">{fmt(from)}</span>
+        <motion.em aria-hidden="true" initial={{ opacity: 0, scale: 0.6 }} animate={seen ? { opacity: 1, scale: 1 } : undefined} transition={{ delay: 2.1, duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}>
+          ×{(to / from).toFixed(2).replace(/0$/, '')}
+        </motion.em>
+      </p>
+      <div className="cs-grow-bar" aria-hidden="true">
+        <motion.span initial={{ width: `${start}%` }} animate={seen ? { width: '100%' } : undefined} transition={{ duration: 2.2, ease: [0.25, 1, 0.5, 1] }} />
+        <i style={{ left: `${start}%` }}>{fmt(from)}</i>
+      </div>
+      <p className="cs-stat-note">{note}</p>
+    </div>
+  )
+}
+
+/* ======================================================================
+ * Skill stage: the three kinds of motion as a level select. A big screen
+ * plays one loop; the list beside it picks the loop (hover, click or tap)
+ * and moves on by itself, with a timer bar on the playing row.
+ * ==================================================================== */
+export type Skill = { video: string; poster: string; title: string; caption: string }
+export function SkillStage({ items, every = 6 }: { items: Skill[]; every?: number }) {
+  const [i, setI] = useState(0)
+  const [held, setHeld] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const inView = useInView(box, { margin: '-20% 0px' })
+  useEffect(() => {
+    if (held || !inView) return
+    const t = window.setTimeout(() => setI((v) => (v + 1) % items.length), every * 1000)
+    return () => window.clearTimeout(t)
+  }, [i, held, inView, every, items.length])
+  const cur = items[i]
+  return (
+    <div ref={box} className="cs-wrap-wide cs-skill" onPointerLeave={() => setHeld(false)}>
+      <ol className="cs-skill-list">
+        {items.map((s, k) => (
+          <li key={s.title} className={k === i ? 'is-on' : undefined}>
+            <button type="button" onClick={() => (setI(k), setHeld(true))} onPointerEnter={(e) => e.pointerType === 'mouse' && (setI(k), setHeld(true))} aria-pressed={k === i}>
+              <span className="cs-skill-n">{String(k + 1).padStart(2, '0')}</span>
+              <span className="cs-skill-t">{s.title}</span>
+              <span className="cs-skill-bar" aria-hidden="true">
+                {k === i && <motion.span key={`${i}-${held}`} initial={{ scaleX: held ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ duration: held ? 0 : every, ease: 'linear' }} />}
+              </span>
+            </button>
+            <AnimatePresence initial={false}>
+              {k === i && (
+                <motion.p className="cs-skill-c" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease }}>
+                  {s.caption}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </li>
+        ))}
+      </ol>
+      <div className="cs-skill-screen">
+        <AnimatePresence initial={false}>
+          <motion.video
+            key={cur.video}
+            src={cur.video}
+            poster={cur.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label={cur.title}
+            initial={{ clipPath: 'inset(0% 0% 0% 100%)' }}
+            animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.35 } }}
+            transition={{ duration: 0.7, ease }}
+          />
+        </AnimatePresence>
+        <span className="cs-skill-tag">{String(i + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')} · {cur.title}</span>
+      </div>
     </div>
   )
 }

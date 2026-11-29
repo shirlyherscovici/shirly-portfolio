@@ -23,7 +23,7 @@ import {
   useLightbox,
   type Img,
 } from './blocks'
-import { DriftRows, StampPalette, PhoneParade, RadioReplay, ChannelSurf, ClipReel, SeriesStage, RealVsFilm, TruthOrFake, Vault, type Question, type Scene } from './rich'
+import { GrowStat, SkillStage, DriftRows, StampPalette, PhoneParade, RadioReplay, ChannelSurf, ClipReel, SeriesStage, RealVsFilm, TruthOrFake, Vault, type Question, type Scene } from './rich'
 
 const v2 = (p: string) => asset(`/v2/${p}`)
 const A = (p: string) => asset(`/assets/${p}`)
@@ -79,15 +79,7 @@ const amyBody = (
         <p className="cs-caption">Drag the line: the archive photo, and the same photo in the episode’s treatment.</p>
       </div>
       <Gap size="s" />
-      <div className="cs-wrap cs-stat">
-        <Reveal>
-          <p className="cs-label">Impact</p>
-          <p className="cs-stat-num">
-            24,500 <span aria-hidden="true">→</span><span className="cs-sr"> to </span> 67,418
-          </p>
-          <p className="cs-stat-note">Views of the special grew from 24,500 to 67,418.</p>
-        </Reveal>
-      </div>
+      <GrowStat from={24500} to={67418} label="Impact" note="Views of the special grew from 24,500 to 67,418." />
       <Gap />
 
       <Chapter num="01" title="The final banner" note="The final direction brings tattoo culture, distressed print textures and 27 Club references into one cohesive identity." />
@@ -171,11 +163,13 @@ const motionBody = (
 
     <Act bg={MO.sky} fg={MO.dark} accent={MO.green}>
       <Chapter num="02" title="Three skills in one film" note="The film takes apart into three kinds of motion. Each loop is a moment from it." />
-      <div className="cs-wrap-wide cs-mo-trio">
-        <Visual m={{ video: A('motion/clips/03-character-animation.mp4'), poster: v2('motion/01-character-selection.webp'), alt: 'Character animation', label: 'Character animation', caption: 'Expressive character movement inside animated environments.' }} frame />
-        <Visual m={{ video: A('motion/clips/02-ui-game-animation.mp4'), poster: v2('motion/02-tetris.webp'), alt: 'UI and game animation', label: 'UI & game animation', caption: 'Animated interfaces, game systems and responsive graphic elements.' }} frame />
-        <Visual m={{ video: A('motion/clips/people-kinetic-typography.mp4'), poster: v2('motion/03-mario-platform.webp'), alt: 'Kinetic typography', label: 'Kinetic typography', caption: 'Moving type and transitions that carry one world into the next.' }} frame />
-      </div>
+      <SkillStage
+        items={[
+          { video: A('motion/clips/03-character-animation.mp4'), poster: v2('motion/01-character-selection.webp'), title: 'Character animation', caption: 'Expressive character movement inside animated environments.' },
+          { video: A('motion/clips/02-ui-game-animation.mp4'), poster: v2('motion/02-tetris.webp'), title: 'UI & game animation', caption: 'Animated interfaces, game systems and responsive graphic elements.' },
+          { video: A('motion/clips/people-kinetic-typography.mp4'), poster: v2('motion/03-mario-platform.webp'), title: 'Kinetic typography', caption: 'Moving type and transitions that carry one world into the next.' },
+        ]}
+      />
       <Gap size="l" />
     </Act>
   </>
